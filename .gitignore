@@ -2,3 +2,16 @@ echo
 vuebo
 langchain/node_modules
 langchain/.env
+
+# AI tool artifacts
+.claude/
+.cursor/
+.gemini/
+.codex/
+.agents/
+.tessl/
+.mcp.json
+CLAUDE.md
+AGENTS.md
+tile.json
+tessl.json
