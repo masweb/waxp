@@ -328,7 +328,7 @@ Ordenadas por impacto en la percepcion de un reclutador.
 
 - [ ] **Agregar screenshots/GIF al README** — Al menos 3-5 capturas del page builder en accion
 - [x] **Agregar tests basicos en frontend**: 20 suites, 147 tests (Vitest) — stores + componentes
-- [ ] **Agregar tests para handlers criticos** en Go: `auth_test.go`, `validate_test.go` — ~3 horas
+- [x] **Agregar tests para handlers criticos** en Go: validate (55), JWT middleware (13), filter (40), config (12), health (3) = 163 tests — Commit `b4b9fda`
 - [x] **Eliminar `json.json`** del repositorio vuebo — Commit `b92e7dc`
 - [x] **Agregar a `.gitignore` y ejecutar `git rm --cached`**: `auto-imports.d.ts`, `components.d.ts`, `json.json` — Commit `b92e7dc`
 - [x] **Agregar `.env.example`** en `vuebo/` con `VITE_END_POINT=http://localhost:8080` — Commit `b92e7dc`
