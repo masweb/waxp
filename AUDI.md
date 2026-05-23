@@ -97,7 +97,11 @@ En `echo/internal/handler/media.go`, linea 28:
 
 Los archivos SVG podian contener JavaScript embebido (`<script>` tags, event handlers). Al servirlos directamente con `c.File()`, el navegador ejecutaria el JavaScript. Esto era un **vector de ataque XSS almacenado**.
 
-### 4. Sin screenshots, demo, ni badges en el README
+### 4. ~~Sin screenshots, demo, ni badges en el README~~ ✅ RESUELTO
+
+Se añadieron 4 screenshots (light/dark × 2) y un GIF demo al README (EN + ES).
+
+Antes:
 
 El README es excelente tecnicamente pero carece de:
 - Screenshots o GIFs del page builder en accion
@@ -328,7 +332,7 @@ Ordenadas por impacto en la percepcion de un reclutador.
 
 ### Prioridad 1 — Alto impacto (hacer ANTES de mostrar)
 
-- [ ] **Agregar screenshots/GIF al README** — Al menos 3-5 capturas del page builder en accion
+- [x] **Agregar screenshots/GIF al README** — 4 screenshots + GIF demo (light/dark, EN + ES)
 - [x] **Agregar tests basicos en frontend**: 20 suites, 147 tests (Vitest) — stores + componentes
 - [x] **Agregar tests para handlers criticos** en Go: validate (55), JWT middleware (13), filter (40), config (12), health (3) = 163 tests — Commit `b4b9fda`
 - [x] **Eliminar `json.json`** del repositorio vuebo — Commit `b92e7dc`
