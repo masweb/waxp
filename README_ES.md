@@ -2,6 +2,29 @@
 
 CMS visual con page builder drag & drop. Construye sitios web completos dibujando bloques sobre un CSS Grid, con soporte multi-idioma, soporte responsive completo, temas dark/light, tipografía responsiva y renderizado estático.
 
+## Capturas de pantalla
+
+<table>
+  <tr>
+    <td><img src="caps/waxplight.webp" alt="Editor page builder — tema claro" width="400" /></td>
+    <td><img src="caps/waxpdark.webp" alt="Editor page builder — tema oscuro" width="400" /></td>
+  </tr>
+  <tr>
+    <td align="center">Tema claro</td>
+    <td align="center">Tema oscuro</td>
+  </tr>
+  <tr>
+    <td><img src="caps/waxplight2.webp" alt="Detalle del editor — tema claro" width="400" /></td>
+    <td><img src="caps/waxpdark2.webp" alt="Detalle del editor — tema oscuro" width="400" /></td>
+  </tr>
+  <tr>
+    <td align="center">Tema claro — detalle</td>
+    <td align="center">Tema oscuro — detalle</td>
+  </tr>
+</table>
+
+![Demo del page builder — dibujar, estilizar y redimensionar bloques en desktop, tablet y móvil](caps/waxpcap.gif)
+
 ## Arquitectura
 
 | Capa | Stack | Directorio |
@@ -9,7 +32,6 @@ CMS visual con page builder drag & drop. Construye sitios web completos dibujand
 | Frontend | Vue 3 + TypeScript + Vite Plus | `vuebo/` |
 | Backend Admin | Go + Echo v5 + PostgreSQL | `echo/` (cmd/admin) |
 | Backend Render | Go + Echo v5 + PostgreSQL | `echo/` (cmd/render) |
-| Agente IA | LangChain + LangGraph + DeepSeek | `langchain/` |
 
 ```
 waxp/
@@ -45,61 +67,8 @@ waxp/
 │   │   ├── migrations/     # Migraciones SQL
 │   │   └── queries/        # Queries sqlc
 │   └── project/            # Documentación del backend
-├── langchain/              # Agente IA — LangChain + LangGraph
-│   └── src/
-│       ├── server.ts       # Servidor Express + streaming SSE
-│       ├── graph.ts        # StateGraph LangGraph (agente ReAct)
-│       ├── tools.ts        # Tools LangChain (CRUD de sites)
-│       └── api.ts          # Cliente API autenticado para el backend CMS
 └── README.md
 ```
-
----
-
-## Agente IA (LangChain)
-
-Un agente conversacional construido con **LangChain + LangGraph + DeepSeek** que gestiona sites del CMS mediante lenguaje natural. Funciona como un servidor Express independiente con streaming SSE.
-
-### Arquitectura
-
-- **LLM**: `ChatDeepSeek` (`deepseek-chat`) con tools de LangChain vinculadas
-- **Patrón de agente**: `StateGraph` de LangGraph con bucle ReAct — `llmCall` → condicional → `toolNode` → `llmCall` → … → `END`
-- **Streaming**: Server-Sent Events (SSE) con streaming a nivel de token, eventos de tool calls y resultados de tools
-- **Auth**: Cuenta dedicada del agente con auto-renovación JWT (caché de 1 hora)
-
-### Tools disponibles
-
-| Tool | Descripción |
-|------|-------------|
-| `search_sites` | Buscar sites por nombre o dominio (uso interno — resuelve nombres a IDs) |
-| `create_site` | Crear site con nombre, dominio y locales (ISO 639-1). Genera header, footer y páginas por defecto |
-| `update_site` | Actualizar nombre, dominio u opciones de un site por ID |
-| `delete_site` | Eliminar site por ID (cascade: locales, páginas, bloques) |
-
-### Comportamiento del sistema
-
-- Pide todos los campos obligatorios antes de crear un site (nombre, dominio, locales)
-- Resuelve automáticamente nombres/dominios a IDs vía `search_sites` — nunca pide el ID al usuario
-- Responde en lenguaje natural, nunca expone JSON crudo ni detalles técnicos
-
-### Ejecución
-
-```bash
-cd langchain
-cp .env.example .env          # Configurar DEEPSEEK_API_KEY, API_BASE_URL, API_AUTH_EMAIL, API_AUTH_PASSWORD
-pnpm install
-pnpm dev                      # Servidor del agente en http://localhost:3001
-```
-
-**Variables de entorno:**
-
-| Variable | Descripción | Default |
-|----------|-------------|---------|
-| `DEEPSEEK_API_KEY` | API key de DeepSeek | — (requerido) |
-| `API_BASE_URL` | URL del backend CMS | `http://localhost:8080` |
-| `API_AUTH_EMAIL` | Email de autenticación del agente | — (requerido) |
-| `API_AUTH_PASSWORD` | Password de autenticación del agente | — (requerido) |
-| `PORT` | Puerto del servidor del agente | `3001` |
 
 ---
 
@@ -236,6 +205,16 @@ Los campos compartidos (estilos, colores, coordenadas) no se localizan — son i
 ### UI del editor
 
 El frontend usa **vue-i18n** con mensajes en `es` e `en` para la interfaz del editor. Se auto-importa desde `src/i18n/locales/`.
+
+### Traducción de páginas con IA
+
+Las páginas se pueden traducir automáticamente mediante DeepSeek LLM. La barra del editor muestra un botón de traducir (🌐) cuando un site tiene múltiples locales. Un click envía todo el contenido traducible de los bloques desde el locale de referencia al backend, que llama a la API de DeepSeek y escribe las traducciones de vuelta al layout de la página — preservando el formato HTML y respetando límites de caracteres.
+
+```http
+POST /api/sites/:id/pages/:pageId/translate
+```
+
+El endpoint procesa cada locale destino de forma independiente, traduciendo solo los bloques de texto que tienen contenido en el locale de referencia.
 
 ### Datos de referencia
 
@@ -451,16 +430,6 @@ Las rutas se cargan al abrir un sitio y se inyectan dinámicamente en el router.
 | godotenv | Variables de entorno desde `.env` |
 | webp | Generación de thumbnails WebP |
 
-### Agente IA (`langchain/`)
-
-| Tecnología | Uso |
-|------------|-----|
-| LangChain | Definición de tools y abstracción del LLM |
-| LangGraph | Agente StateGraph con bucle ReAct |
-| DeepSeek | Proveedor LLM (`deepseek-chat`) |
-| Express 5 | Servidor de streaming SSE |
-| Zod | Validación de esquemas de tools |
-
 ---
 
 ## Puesta en marcha
@@ -471,7 +440,6 @@ Las rutas se cargan al abrir un sitio y se inyectan dinámicamente en el router.
 - Go 1.26+
 - PostgreSQL
 - sqlc (para generar código de queries)
-- API key de DeepSeek (para el agente IA)
 
 ### Backend
 
@@ -480,8 +448,7 @@ El backend se compone de dos servicios independientes que comparten la misma bas
 | Servicio | Puerto | Descripción |
 |----------|--------|-------------|
 | **Admin** | `SERVER_PORT` (`:8080`) | API REST con JWT, CRUD completo, upload de media |
-| **Render** | `RENDER_PORT` (`:3000`) | Sirve páginas HTML renderizadas y archivos de media |
-| **Agente IA** | `:3001` | Agente LangChain para CRUD de sites mediante lenguaje natural |
+| **Render** | `RENDER_PORT` (`:3000`) | Sirve páginas HTML renderizadas y archivos de media | |
 
 ```bash
 cd echo
@@ -516,15 +483,6 @@ pnpm install
 pnpm dev                      # Dev server
 pnpm build                    # Build de producción
 pnpm preview                  # Preview del build
-```
-
-### Agente IA
-
-```bash
-cd langchain
-cp .env.example .env          # Configurar DEEPSEEK_API_KEY, API_BASE_URL, API_AUTH_EMAIL, API_AUTH_PASSWORD
-pnpm install
-pnpm dev                      # Servidor del agente en http://localhost:3001
 ```
 
 ---

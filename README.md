@@ -2,6 +2,29 @@
 
 Visual CMS with drag & drop page builder. Build complete websites by drawing blocks on a CSS Grid, with multi-language support, full responsive support, dark/light themes, responsive typography, and static rendering.
 
+## Screenshots
+
+<table>
+  <tr>
+    <td><img src="caps/waxplight.webp" alt="Page builder editor — light theme" width="400" /></td>
+    <td><img src="caps/waxpdark.webp" alt="Page builder editor — dark theme" width="400" /></td>
+  </tr>
+  <tr>
+    <td align="center">Light theme</td>
+    <td align="center">Dark theme</td>
+  </tr>
+  <tr>
+    <td><img src="caps/waxplight2.webp" alt="Page builder detail — light theme" width="400" /></td>
+    <td><img src="caps/waxpdark2.webp" alt="Page builder detail — dark theme" width="400" /></td>
+  </tr>
+  <tr>
+    <td align="center">Light theme — detail</td>
+    <td align="center">Dark theme — detail</td>
+  </tr>
+</table>
+
+![Page builder demo — draw, style, and resize blocks across desktop, tablet, and mobile](caps/waxpcap.gif)
+
 ## Architecture
 
 | Layer | Stack | Directory |
@@ -9,7 +32,6 @@ Visual CMS with drag & drop page builder. Build complete websites by drawing blo
 | Frontend | Vue 3 + TypeScript + Vite Plus | `vuebo/` |
 | Backend Admin | Go + Echo v5 + PostgreSQL | `echo/` (cmd/admin) |
 | Backend Render | Go + Echo v5 + PostgreSQL | `echo/` (cmd/render) |
-| AI Agent | LangChain + LangGraph + DeepSeek | `langchain/` |
 
 ```
 waxp/
@@ -45,61 +67,8 @@ waxp/
 │   │   ├── migrations/     # SQL migrations
 │   │   └── queries/        # sqlc queries
 │   └── project/            # Backend documentation
-├── langchain/              # AI Agent — LangChain + LangGraph
-│   └── src/
-│       ├── server.ts       # Express server + SSE streaming
-│       ├── graph.ts        # LangGraph StateGraph (ReAct agent)
-│       ├── tools.ts        # LangChain tools (site CRUD)
-│       └── api.ts          # Authenticated API client for CMS backend
 └── README.md
 ```
-
----
-
-## AI Agent (LangChain)
-
-A conversational agent built with **LangChain + LangGraph + DeepSeek** that manages CMS sites via natural language. Runs as a standalone Express server with SSE streaming.
-
-### Architecture
-
-- **LLM**: `ChatDeepSeek` (`deepseek-chat`) bound with LangChain tools
-- **Agent pattern**: LangGraph `StateGraph` with ReAct loop — `llmCall` → conditional → `toolNode` → `llmCall` → … → `END`
-- **Streaming**: Server-Sent Events (SSE) with token-level streaming, tool call events, and tool results
-- **Auth**: Dedicated agent account with JWT auto-renewal (1-hour cache)
-
-### Available tools
-
-| Tool | Description |
-|------|-------------|
-| `search_sites` | Search sites by name or domain (internal use — resolves names to IDs) |
-| `create_site` | Create site with name, domain, and locales (ISO 639-1). Generates header, footer, and default pages |
-| `update_site` | Update site name, domain, or options by ID |
-| `delete_site` | Delete site by ID (cascade: locales, pages, blocks) |
-
-### System behavior
-
-- Asks for all required fields before creating a site (name, domain, locales)
-- Automatically resolves names/domains to IDs via `search_sites` — never asks the user for an ID
-- Responds in natural language, never exposes raw JSON or technical details
-
-### Running
-
-```bash
-cd langchain
-cp .env.example .env          # Configure DEEPSEEK_API_KEY, API_BASE_URL, API_AUTH_EMAIL, API_AUTH_PASSWORD
-pnpm install
-pnpm dev                      # Agent server on http://localhost:3001
-```
-
-**Environment variables:**
-
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `DEEPSEEK_API_KEY` | DeepSeek API key | — (required) |
-| `API_BASE_URL` | CMS backend URL | `http://localhost:8080` |
-| `API_AUTH_EMAIL` | Agent auth email | — (required) |
-| `API_AUTH_PASSWORD` | Agent auth password | — (required) |
-| `PORT` | Agent server port | `3001` |
 
 ---
 
@@ -236,6 +205,16 @@ Shared fields (styles, colors, coordinates) are not localized — they are the s
 ### Editor UI
 
 The frontend uses **vue-i18n** with messages in `es` and `en` for the editor interface. Auto-imported from `src/i18n/locales/`.
+
+### AI-Powered Page Translation
+
+Pages can be translated automatically via DeepSeek LLM. The editor toolbar shows a translate button (🌐) when a site has multiple locales. One click sends all translatable block content from the reference locale to the backend, which calls the DeepSeek API and writes the translations back to the page layout — preserving HTML formatting and respecting character limits.
+
+```http
+POST /api/sites/:id/pages/:pageId/translate
+```
+
+The endpoint processes each target locale independently, translating only text blocks that have content in the reference locale.
 
 ### Reference Data
 
@@ -451,16 +430,6 @@ Routes are loaded when opening a site and injected dynamically into the router. 
 | godotenv | Environment variables from `.env` |
 | webp | WebP thumbnail generation |
 
-### AI Agent (`langchain/`)
-
-| Technology | Usage |
-|------------|-------|
-| LangChain | Tool definitions and LLM abstraction |
-| LangGraph | StateGraph agent with ReAct loop |
-| DeepSeek | LLM provider (`deepseek-chat`) |
-| Express 5 | SSE streaming server |
-| Zod | Tool schema validation |
-
 ---
 
 ## Getting Started
@@ -471,7 +440,6 @@ Routes are loaded when opening a site and injected dynamically into the router. 
 - Go 1.26+
 - PostgreSQL
 - sqlc (for generating query code)
-- DeepSeek API key (for AI agent)
 
 ### Backend
 
@@ -481,7 +449,6 @@ The backend consists of two independent services that share the same database an
 |---------|------|-------------|
 | **Admin** | `SERVER_PORT` (`:8080`) | REST API with JWT, full CRUD, media upload |
 | **Render** | `RENDER_PORT` (`:3000`) | Serves rendered HTML pages and media files |
-| **AI Agent** | `:3001` | LangChain agent for site CRUD via natural language |
 
 ```bash
 cd echo
@@ -516,15 +483,6 @@ pnpm install
 pnpm dev                      # Dev server
 pnpm build                    # Production build
 pnpm preview                  # Build preview
-```
-
-### AI Agent
-
-```bash
-cd langchain
-cp .env.example .env          # Configure DEEPSEEK_API_KEY, API_BASE_URL, API_AUTH_EMAIL, API_AUTH_PASSWORD
-pnpm install
-pnpm dev                      # Agent server on http://localhost:3001
 ```
 
 ---

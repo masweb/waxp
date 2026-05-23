@@ -54,9 +54,11 @@ Para un proyecto de este tamano, la ausencia total de tests en el frontend es un
 
 **Solucion**: Agregar al menos tests unitarios para stores (authStore, pageStore, historyStore) y composables clave (useGridConversion, useValidation). Vitest ya esta como override en package.json.
 
-### 2. Coverage de tests muy bajo en el backend
+### 2. ~~Coverage de tests muy bajo en el backend~~ ✅ RESUELTO
 
-De 44 archivos `.go` en el backend, solo 3 tienen tests:
+Se añadieron **163 tests unitarios** (validate, JWT middleware, filter, config, health) + **32 tests de integración** Python (TC001-TC032).
+
+Antes: De 44 archivos `.go` en el backend, solo 3 tenían tests:
 
 | Archivo | Tipo |
 |---------|------|

@@ -3,6 +3,11 @@ vuebo
 langchain/node_modules
 langchain/.env
 
+# Dependencies
+node_modules/
+package.json
+pnpm-lock.yaml
+
 # AI tool artifacts
 .claude/
 .cursor/
