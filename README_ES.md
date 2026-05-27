@@ -2,6 +2,14 @@
 
 CMS visual con page builder drag & drop. Construye sitios web completos dibujando bloques sobre un CSS Grid, con soporte multi-idioma, soporte responsive completo, temas dark/light, tipografía responsiva y renderizado estático.
 
+## Repositorios
+
+| Repo | Descripción |
+|------|-------------|
+| [waxp](https://github.com/masweb/waxp) | Este repo — visión general, docs de arquitectura |
+| [waxp-vuebo](https://github.com/masweb/waxp-vuebo) | Frontend — Vue 3 + TypeScript + Vite SPA |
+| [waxp-echo](https://github.com/masweb/waxp-echo) | Backend — Go + Echo v5 + PostgreSQL |
+
 ## Capturas de pantalla
 
 <table>
